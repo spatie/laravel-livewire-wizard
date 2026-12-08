@@ -3,8 +3,10 @@
 use Livewire\Livewire;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\MyWizardComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\FirstStepComponent;
+use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\LazyStepComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\MountStepComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\SecondStepComponent;
+use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithLazyStep;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithMountComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithSfcSteps;
 
@@ -93,4 +95,10 @@ it('retains mounted state when testing another step', function () {
     ]);
 
     $wizard->testStep('sfc-second-step')->assertSee('hello Freek');
+});
+
+it('renders a lazy step as a placeholder by default', function () {
+    WizardWithLazyStep::testStep(LazyStepComponent::class)
+        ->assertSee('loading lazy step')
+        ->assertDontSee('lazy step, hello');
 });
