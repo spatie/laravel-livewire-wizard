@@ -3,9 +3,8 @@
 namespace Spatie\LivewireWizard\Support;
 
 use Livewire\Features\SupportLazyLoading\SupportLazyLoading;
+use Livewire\Livewire;
 use Spatie\LivewireWizard\Components\WizardComponent;
-
-use function Livewire\on;
 
 /**
  * Remembers which wizards were mounted under `Livewire::withoutLazyLoading()`,
@@ -18,7 +17,7 @@ class LazyLoadingTracker
 
     public function listen(): void
     {
-        on('mount', function ($component) {
+        Livewire::listen('mount', function ($component) {
             if ($component instanceof WizardComponent && SupportLazyLoading::$disableWhileTesting) {
                 $this->wizardIds[$component->getId()] = true;
             }

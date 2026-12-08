@@ -27,7 +27,7 @@ class WizardServiceProvider extends PackageServiceProvider
         $this->registerLivewireTestMacros();
 
         if ($this->app->runningUnitTests()) {
-            $this->app->instance(LazyLoadingTracker::class, $tracker = new LazyLoadingTracker);
+            $this->app->instance(LazyLoadingTracker::class, $tracker = new LazyLoadingTracker());
 
             $tracker->listen();
         }
