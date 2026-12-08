@@ -9,6 +9,7 @@ use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Spatie\LivewireWizard\Support\EventEmitter;
+use Spatie\LivewireWizard\Support\LazyLoadingTracker;
 use Spatie\LivewireWizard\Support\StepSynth;
 
 class WizardServiceProvider extends PackageServiceProvider
@@ -24,27 +25,27 @@ class WizardServiceProvider extends PackageServiceProvider
     {
         Livewire::propertySynthesizer(StepSynth::class);
         $this->registerLivewireTestMacros();
+
+        if ($this->app->runningUnitTests()) {
+            $this->app->instance(LazyLoadingTracker::class, $tracker = new LazyLoadingTracker);
+
+            $tracker->listen();
+        }
     }
 
     public function registerLivewireTestMacros()
     {
         Component::macro('testStep', function (string $stepClass, array $state = [], array $params = []) {
-            // Every Livewire test render flushes `withoutLazyLoading()`, so carry it over to the step.
-            $withoutLazyLoading = SupportLazyLoading::$disableWhileTesting;
-
-            $wizard = Livewire::test(static::class, array_merge(['initialState' => $state], $params));
-
-            if ($withoutLazyLoading) {
-                Livewire::withoutLazyLoading();
-            }
-
-            return $wizard->testStep($stepClass, $state);
+            return Livewire::test(static::class, array_merge(['initialState' => $state], $params))
+                ->testStep($stepClass, $state);
         });
 
         Testable::macro('testStep', function (string $step, array $state = []) {
             $stepName = app('livewire.finder')->normalizeName($step);
             $wizard = $this->instance();
-            $withoutLazyLoading = SupportLazyLoading::$disableWhileTesting;
+            // Every Livewire test render flushes `withoutLazyLoading()`, so carry it over to the step.
+            $withoutLazyLoading = SupportLazyLoading::$disableWhileTesting
+                || app(LazyLoadingTracker::class)->mountedWithoutLazyLoading($this->id());
 
             foreach ($state as $stateStepName => $stepState) {
                 $wizard->setStepState($stateStepName, $stepState);

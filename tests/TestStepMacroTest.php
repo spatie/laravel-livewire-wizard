@@ -103,21 +103,22 @@ it('renders a lazy step as a placeholder by default', function () {
         ->assertDontSee('lazy step, hello');
 });
 
-it('respects withoutLazyLoading when testing a lazy step', function () {
-    Livewire::withoutLazyLoading();
-
-    WizardWithLazyStep::testStep(LazyStepComponent::class)
-        ->assertSee('lazy step, hello')
-        ->set('name', 'Freek')
-        ->assertSee('lazy step, hello Freek');
-});
-
 it('respects withoutLazyLoading when testing a lazy step from a wizard testable', function () {
     $wizard = Livewire::test(WizardWithLazyStep::class);
 
     Livewire::withoutLazyLoading();
 
     $wizard->testStep(LazyStepComponent::class)
+        ->assertSee('lazy step, hello')
+        ->set('name', 'Rias')
+        ->assertSee('lazy step, hello Rias');
+});
+
+it('respects withoutLazyLoading set before testing the wizard', function () {
+    Livewire::withoutLazyLoading();
+
+    Livewire::test(WizardWithLazyStep::class)
+        ->testStep(LazyStepComponent::class)
         ->assertSee('lazy step, hello')
         ->set('name', 'Rias')
         ->assertSee('lazy step, hello Rias');
