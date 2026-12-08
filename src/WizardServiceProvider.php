@@ -60,8 +60,13 @@ class WizardServiceProvider extends PackageServiceProvider
                 Livewire::withoutLazyLoading();
             }
 
-            return Livewire::test($step, $this->instance()->getCurrentStepState($stepName))
-                ->emitEvents()->in($this);
+            try {
+                return Livewire::test($step, $this->instance()->getCurrentStepState($stepName))
+                    ->emitEvents()->in($this);
+            } finally {
+                // The step's render normally flushes it, but not if it throws...
+                SupportLazyLoading::$disableWhileTesting = false;
+            }
         });
 
         Testable::macro('emitEvents', function () {
