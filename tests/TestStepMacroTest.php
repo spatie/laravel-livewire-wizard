@@ -1,10 +1,14 @@
 <?php
 
+use Livewire\Features\SupportLazyLoading\SupportLazyLoading;
 use Livewire\Livewire;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\MyWizardComponent;
+use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\ExplodingStepComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\FirstStepComponent;
+use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\LazyStepComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\MountStepComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\Steps\SecondStepComponent;
+use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithLazyStep;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithMountComponent;
 use Spatie\LivewireWizard\Tests\TestSupport\Components\WizardWithSfcSteps;
 
@@ -93,4 +97,40 @@ it('retains mounted state when testing another step', function () {
     ]);
 
     $wizard->testStep('sfc-second-step')->assertSee('hello Freek');
+});
+
+it('renders a lazy step as a placeholder by default', function () {
+    WizardWithLazyStep::testStep(LazyStepComponent::class)
+        ->assertSee('loading lazy step')
+        ->assertDontSee('lazy step, hello');
+});
+
+it('respects withoutLazyLoading when testing a lazy step from a wizard testable', function () {
+    $wizard = Livewire::test(WizardWithLazyStep::class);
+
+    Livewire::withoutLazyLoading();
+
+    $wizard->testStep(LazyStepComponent::class)
+        ->assertSee('lazy step, hello')
+        ->set('name', 'Rias')
+        ->assertSee('lazy step, hello Rias');
+});
+
+it('respects withoutLazyLoading set before testing the wizard', function () {
+    Livewire::withoutLazyLoading();
+
+    Livewire::test(WizardWithLazyStep::class)
+        ->testStep(LazyStepComponent::class)
+        ->assertSee('lazy step, hello')
+        ->set('name', 'Rias')
+        ->assertSee('lazy step, hello Rias');
+});
+
+it('does not leak withoutLazyLoading when the tested step fails to mount', function () {
+    Livewire::withoutLazyLoading();
+
+    expect(fn () => Livewire::test(WizardWithLazyStep::class)->testStep(ExplodingStepComponent::class))
+        ->toThrow('Step failed to mount');
+
+    expect(SupportLazyLoading::$disableWhileTesting)->toBeFalse();
 });
