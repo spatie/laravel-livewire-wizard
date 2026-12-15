@@ -36,35 +36,39 @@ class WizardServiceProvider extends PackageServiceProvider
     public function registerLivewireTestMacros()
     {
         Component::macro('testStep', function (string $stepClass, array $state = [], array $params = []) {
-            return Livewire::test(static::class, array_merge(['initialState' => $state], $params))
-                ->testStep($stepClass, $state);
+            try {
+                return Livewire::test(static::class, array_merge(['initialState' => $state], $params))
+                    ->testStep($stepClass, $state);
+            } finally {
+                SupportLazyLoading::$disableWhileTesting = false;
+            }
         });
 
         Testable::macro('testStep', function (string $step, array $state = []) {
-            $stepName = app('livewire.finder')->normalizeName($step);
-            $wizard = $this->instance();
-            // Every Livewire test render flushes `withoutLazyLoading()`, so carry it over to the step.
-            $withoutLazyLoading = SupportLazyLoading::$disableWhileTesting
-                || app(LazyLoadingTracker::class)->mountedWithoutLazyLoading($this->id());
-
-            foreach ($state as $stateStepName => $stepState) {
-                $wizard->setStepState($stateStepName, $stepState);
-            }
-
-            $this->set([
-                'allStepState' => $wizard->allStepState,
-                'currentStepName' => $stepName,
-            ]);
-
-            if ($withoutLazyLoading) {
-                Livewire::withoutLazyLoading();
-            }
-
             try {
+                $stepName = app('livewire.finder')->normalizeName($step);
+                $wizard = $this->instance();
+                // Every Livewire test render flushes `withoutLazyLoading()`, so carry it over to the step.
+                $withoutLazyLoading = SupportLazyLoading::$disableWhileTesting
+                    || app(LazyLoadingTracker::class)->mountedWithoutLazyLoading($this->id());
+
+                foreach ($state as $stateStepName => $stepState) {
+                    $wizard->setStepState($stateStepName, $stepState);
+                }
+
+                $this->set([
+                    'allStepState' => $wizard->allStepState,
+                    'currentStepName' => $stepName,
+                ]);
+
+                if ($withoutLazyLoading) {
+                    Livewire::withoutLazyLoading();
+                }
+
                 return Livewire::test($step, $this->instance()->getCurrentStepState($stepName))
                     ->emitEvents()->in($this);
             } finally {
-                // The step's render normally flushes it, but not if it throws...
+                // Livewire only flushes this flag after successful renders.
                 SupportLazyLoading::$disableWhileTesting = false;
             }
         });
