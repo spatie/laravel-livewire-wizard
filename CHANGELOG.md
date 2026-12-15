@@ -2,6 +2,21 @@
 
 All notable changes to `laravel-livewire-wizard` will be documented in this file.
 
+## 3.2.3 - 2026-12-15
+
+### Fixed
+
+- Honour `Livewire::withoutLazyLoading()` when testing lazy steps with `testStep()`, whether the flag is set before mounting the wizard or before testing the step. Thanks to @clarkewing in https://github.com/spatie/laravel-livewire-wizard/pull/163.
+- Reset the lazy-loading test flag when wizard mounting, step preparation, or step mounting fails, so it does not affect later renders.
+
+Normal lazy rendering and runtime requirements are unchanged.
+
+### Maintenance
+
+- Test PHP 8.6 on Linux and Windows in https://github.com/spatie/laravel-livewire-wizard/pull/162.
+
+**Full Changelog**: https://github.com/spatie/laravel-livewire-wizard/compare/3.2.2...3.2.3
+
 ## 3.2.2 - 2026-11-04
 
 ### Fixed
@@ -81,10 +96,10 @@ All eight PHP 8.4/8.5, Laravel 12/13, Linux/Windows matrix jobs and the styling 
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/150
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/152
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/150
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/152
 * Update docblock for steps method return type by @CasEbb in https://github.com/spatie/laravel-livewire-wizard/pull/151
-* Bump actions/checkout from 4 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/153
+* Bump actions/checkout from 4 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/153
 * Fix: Restore compatibility with Livewire 4.3.4 by @JulianGlueck in https://github.com/spatie/laravel-livewire-wizard/pull/154
 * Fix: Pass enum backing value in form state test by @JulianGlueck in https://github.com/spatie/laravel-livewire-wizard/pull/155
 
@@ -137,8 +152,8 @@ Add support for Laravel 13
 ### What's Changed
 
 * Update issue template by @AlexVanderbist in https://github.com/spatie/laravel-livewire-wizard/pull/136
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/137
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/141
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/137
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/141
 * Feature/livewire v4 by @ainesophaur in https://github.com/spatie/laravel-livewire-wizard/pull/142
 
 ### New Contributors
@@ -152,9 +167,9 @@ Add support for Laravel 13
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/129
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/129
 * Added support for synthisizable objects in StepComponents by @blazery in https://github.com/spatie/laravel-livewire-wizard/pull/134
-* Bump stefanzweifel/git-auto-commit-action from 4 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-livewire-wizard/pull/130
+* Bump stefanzweifel/git-auto-commit-action from 4 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-livewire-wizard/pull/130
 * Add missing use statement to documentation example by @bilfeldt in https://github.com/spatie/laravel-livewire-wizard/pull/128
 
 ### New Contributors
